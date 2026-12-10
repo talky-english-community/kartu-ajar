@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="description" content="Kartu ajar per pertemuan: petunjuk, materi, dan game dalam satu layar HP.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Kartu Ajar">
+<title>Kartu Ajar Talky</title>
+<style>
+  :root{
+    --bg:#0f1113; --card:#ffffff; --ink:#12161a; --muted:#5b6873;
+    --line:#e3e8ec; --accent:#ff5c8a; --accent-soft:#fff0f4;
+    --s1:#ffb703; --s2:#2196f3; --s3:#7c4dff; --s4:#00a884; --s5:#8d6e63;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{height:100%;margin:0;background:#0b0d0f}
+  body{
+    max-width:520px; margin:0 auto; height:100%;
+    background:var(--bg); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    display:flex; flex-direction:column;
+    height:100dvh; overflow:hidden;
+  }
+
+  /* ---------- top bar ---------- */
+  header{
+    flex:0 0 auto; background:var(--bg); color:#fff;
+    display:flex; align-items:center; gap:8px;
+    padding:8px 12px calc(6px);
+  }
+  .pick{flex:1; min-width:0; background:#1c2126; border:1px solid #2b3238; color:#fff;
+    border-radius:10px; padding:9px 10px; font-size:14px; font-weight:600;
+    appearance:none; background-image:none; width:100%;}
+  .badge{font-size:11px; font-weight:700; letter-spacing:.04em;
+    background:#1c2126; border:1px solid #2b3238; color:#c9d3da;
+    padding:8px 9px; border-radius:10px; white-space:nowrap}
+
+  /* ---------- tabs ---------- */
+  nav{flex:0 0 auto; display:flex; gap:6px; padding:0 12px 8px; background:var(--bg)}
+  nav button{
+    flex:1; border:0; border-radius:9px; padding:8px 0 9px; cursor:pointer;
+    background:#1c2126; color:#9aa6b0; font-size:11px; font-weight:700;
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    border-top:3px solid transparent; line-height:1;
+  }
+  nav button b{font-size:15px; font-weight:800}
+  nav button.on{background:#fff; color:var(--ink); border-top-color:var(--c)}
+
+  /* ---------- card ---------- */
+  main{flex:1 1 auto; min-height:0; padding:0 12px; display:flex}
+  .card{
+    flex:1; background:var(--card); border-radius:16px 16px 0 0;
+    padding:14px 16px 10px; display:flex; flex-direction:column;
+    gap:10px; overflow-y:auto; overscroll-behavior:contain;
+    border-left:5px solid var(--c);
+  }
+  .row{display:flex; align-items:flex-start; gap:10px}
+  h1{font-size:19px; line-height:1.2; margin:0; flex:1}
+  .time{font-size:12px; font-weight:800; color:#fff; background:var(--c);
+    border-radius:999px; padding:5px 9px; white-space:nowrap}
+  .who{font-size:12.5px; color:var(--muted); margin:0}
+  .who b{color:var(--ink)}
+
+  .chips{display:flex; flex-wrap:wrap; gap:6px}
+  .chip{font-size:12px; font-weight:700; background:var(--accent-soft); color:#b3194b;
+    border-radius:999px; padding:5px 10px}
+  .chip.plain{background:#f1f4f6; color:#41505b}
+
+  ol.steps{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:8px}
+  ol.steps li{display:flex; gap:9px; font-size:14.5px; line-height:1.35}
+  ol.steps li span.n{
+    flex:0 0 20px; height:20px; border-radius:6px; background:var(--c); color:#fff;
+    font-size:12px; font-weight:800; display:grid; place-items:center; margin-top:1px}
+  .say{background:#f7f9fa; border:1px dashed #cfd8de; border-radius:11px;
+    padding:9px 11px; font-size:13.5px; line-height:1.4; color:#25313a}
+  .say small{display:block; font-size:10.5px; letter-spacing:.06em; font-weight:800;
+    color:var(--muted); margin-bottom:3px}
+  .tip{font-size:12.5px; color:#8a4b00; background:#fff6e5; border-radius:10px;
+    padding:8px 10px; line-height:1.35}
+
+  /* ---------- bottom bar ---------- */
+  footer{flex:0 0 auto; background:#fff; padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+    display:flex; gap:8px; align-items:center; border-top:1px solid var(--line)}
+  footer button{border:0; border-radius:12px; font-weight:800; cursor:pointer}
+  .ghost{background:#eef1f3; color:#31404b; padding:12px 14px; font-size:14px}
+  .go{flex:1; background:var(--ink); color:#fff; padding:13px; font-size:15px}
+  .go:disabled{background:#c9d2d8; color:#fff}
+  #timer{font-variant-numeric:tabular-nums; font-weight:800; font-size:15px;
+    background:#eef1f3; color:#31404b; border-radius:12px; padding:12px 12px; min-width:74px; text-align:center}
+  #timer.run{background:#ffe3ea; color:#b3194b}
+
+  /* HP layar pendek (mis. 360x640): rapatkan agar tetap 1 layar tanpa scroll */
+  @media (max-height:700px){
+    .card{padding:10px 13px 8px; gap:7px}
+    h1{font-size:17px}
+    .who{font-size:11.5px}
+    ol.steps{gap:5px}
+    ol.steps li{font-size:13px; line-height:1.3}
+    .say{font-size:12.5px; padding:7px 9px}
+    .tip{font-size:11.5px; padding:6px 8px}
+    .chip{font-size:11px; padding:4px 8px}
+    header{padding:6px 10px}
+    .pick{font-size:13px; padding:7px 8px}
+    nav{padding:0 10px 6px}
+    footer{padding:6px 10px}
+    #timer,.go{font-size:13px; padding:10px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <select class="pick" id="pick"></select>
+  <div class="badge" id="theme">—</div>
+</header>
+
+<nav id="nav"></nav>
+
+<main>
+  <section class="card" id="card"></section>
+</main>
+
+<footer>
+  <button class="ghost" id="prev">‹</button>
+  <div id="timer">10:00</div>
+  <button class="go" id="next">Sesi berikutnya ›</button>
+</footer>
+
+<script>
+/* ============================================================
+   DATA — satu objek per pertemuan. Ini yang kamu isi/diedit.
+   Tiap sesi cukup: menit, judul, alat, langkah (maks 4), kalimat.
+   ============================================================ */
+const MEETINGS = [
+  {
+    id:"B01", level:"Basic", no:"Pertemuan 01",
+    theme:"Sound, Alphabet & First Words",
+    target:"Hello!", keyword:"letter names",
+    prep:"Flashcard 01–06, P08",
+    sesi:[
+      { judul:"Echo Clap & Say (I06)", menit:10, alat:"Tanpa alat",
+        langkah:[
+          "Tepuk pola 2 ketuk, ucap “Hello, hello”. Peserta meniru.",
+          "Ulangi tempo cepat, lambat, lalu berbisik.",
+          "Satu peserta jadi pemimpin tepuk. Ulangi 3 kali.",
+          "Tutup: “Which word did you hear most?”"
+        ],
+        say:"Listen and clap: Hel-lo. Now you!"},
+      { judul:"Materi: letter names & greetings", menit:20,
+        alat:"Tulisan A–E di kertas/papan",
+        langkah:[
+          "Konteks (3'): tunjuk huruf, ucap “A is for apple”.",
+          "Model 4–7 kata (5'): A apple, B ball, C cat, D door, E egg.",
+          "Baca naskah 2x (5'): pertama ide umum, kedua detail.",
+          "Mission (4') + tutup (3'): peserta tunjuk huruf yang disebut."
+        ],
+        say:"Listen: A, B, C. A is for apple. B is for ball. C is for cat. Now point to the letter I say.",
+        tip:"Jangan jelaskan grammar. Cukup modelkan lalu minta ulang."},
+      { judul:"Speaking Challenge — Flashcard", menit:20,
+        alat:"Kartu 01–06 (sapaan)",
+        langkah:[
+          "Ronde 1 (5'): tutor sebut situasi, peserta angkat kartu.",
+          "Ronde 2 (7'): peserta ambil kartu, ucapkan modelnya.",
+          "Ronde 3 (8'): tutup sisi jawaban, respons tanpa membaca.",
+          "Target: tiap peserta minimal 2 giliran."
+        ],
+        say:"Your turn. Kartu ditutup. Sapa saya."},
+      { judul:"Shop & Swap (G15)", menit:30,
+        alat:"Kartu barang/harga P08",
+        langkah:[
+          "Jelaskan aturan 1 kalimat + 1 contoh (3'). Pembeli: “How much is this?” Penjual: “Ten thousand.”",
+          "Main berpasangan 2 menit, lalu tukar peran (4'–23').",
+          "Naikkan tantangan: tambah huruf awal barang, “It starts with B”.",
+          "Tutup (2'): tiap peserta ucap 1 kalimat target."
+        ],
+        say:"How much is this? — Ten thousand. — Thank you!",
+        tip:"4 peserta: 2 pasangan. 5–12: 2–3 tim kecil."},
+      { judul:"Reflection & Closing", menit:10, alat:"—",
+        langkah:[
+          "Tiap peserta: “Today I can ...”",
+          "Satu ungkapan baru + satu hal yang masih sulit.",
+          "Tutor sebut 1 keberhasilan yang spesifik."
+        ],
+        say:"What can you say now? What was difficult?"}
+    ]
+  },
+  {
+    id:"B02", level:"Basic", no:"Pertemuan 02",
+    theme:"Sound, Alphabet & First Words",
+    target:"My name is ...", keyword:"letter sounds",
+    prep:"Flashcard 01–06",
+    sesi:[
+      { judul:"One-Word Weather (I09)", menit:10, alat:"Tanpa alat",
+        langkah:[
+          "Tiap orang sebut 1 kata suasana hari ini: “happy”.",
+          "Orang berikut ulang kata sebelumnya + kata baru.",
+          "Rantai putus? Mulai lagi dari orang itu, jangan dimarahi.",
+          "Tutup: “Which word was new for you?”"
+        ],
+        say:"I am happy. — She is happy, I am tired."},
+      { judul:"Materi: letter sounds", menit:20, alat:"Kertas huruf",
+        langkah:[
+          "Konteks (3'): ucap nama sendiri, “My name starts with R”.",
+          "Model (5'): R–Rani, A–Ali, S–Sinta.",
+          "Naskah 2x (5'): ide umum dulu, detail kedua.",
+          "Mission (4') + tutup (3'): peserta sebut huruf awal namanya."
+        ],
+        say:"My name starts with R. Rani starts with R too. Which sound do you hear first?",
+        tip:"Bunyi, bukan ejaan. “R” diucapkan /ar/, bukan “er”."},
+      { judul:"Speaking Challenge — Flashcard", menit:20,
+        alat:"Kartu 01–06",
+        langkah:[
+          "Ronde 1 (5'): pilih kartu dari situasi yang disebut.",
+          "Ronde 2 (7'): ucapkan model kartu.",
+          "Ronde 3 (8'): perkenalkan diri sendiri tanpa kartu.",
+          "Target: 2 giliran per peserta."
+        ],
+        say:"Hi. My name is ...."},
+      { judul:"Boardless Word Race (G22)", menit:30, alat:"Tanpa alat",
+        langkah:[
+          "Bagi 2 tim. Kategori: kata berawalan B (ball, book, blue).",
+          "Bergiliran 5 detik per kata, tidak boleh ulang.",
+          "Ronde 2: setiap kata harus dipakai dalam kalimat.",
+          "Tutup: hitung poin, beri poin untuk kejelasan juga."
+        ],
+        say:"A word with B. — Ball! — I have a ball.",
+        tip:"Tim yang menang jangan dipuji lebih dari tim yang berani coba."},
+      { judul:"Reflection & Closing", menit:10, alat:"—",
+        langkah:["“Today I can ...”","1 ungkapan baru, 1 kesulitan.",
+          "Tutor: 1 pujian spesifik per peserta."],
+        say:"Say it again at home: My name is ...."}
+    ]
+  },
+  {
+    id:"B03", level:"Basic", no:"Pertemuan 03",
+    theme:"Sound, Alphabet & First Words",
+    target:"Please repeat.", keyword:"numbers 1–20",
+    prep:"Flashcard 01–10",
+    sesi:[
+      { judul:"Odd One Out (I12)", menit:10, alat:"Tanpa alat",
+        langkah:[
+          "Sebut 4 kata: apple, ball, cat, seven.",
+          "Peserta pilih yang beda + alasan 1 kalimat.",
+          "Terima jawaban lain jika alasannya masuk akal.",
+          "Ulangi 3 putaran, makin cepat."
+        ],
+        say:"Which one is different? Why?",
+        tip:"Tidak ada satu jawaban benar. Latih alasan, bukan hafalan."},
+      { judul:"Materi: numbers 1–20", menit:20, alat:"Jari/kartu angka",
+        langkah:[
+          "Konteks (3'): hitung peserta di kelas dalam bahasa Inggris.",
+          "Model (5'): 1–10 dulu, ulang 2x, baru 11–20.",
+          "Baca naskah 2x (5'): angka dalam kalimat, bukan berderet.",
+          "Mission (4'): peserta tulis angka yang didengar. Tutup (3')."
+        ],
+        say:"Listen: I have three books. My sister is twelve. How old is she?",
+        tip:"Angka sulit: thirteen/thirty, fourteen/forty. Ulangi pelan."},
+      { judul:"Speaking Challenge — Flashcard", menit:20,
+        alat:"Kartu 01–10",
+        langkah:[
+          "Ronde 1 (5'): pilih kartu dari situasi.",
+          "Ronde 2 (7'): ucapkan model kartu.",
+          "Ronde 3 (8'): minta ulang: “Please repeat.”",
+          "Target: 2 giliran per peserta."
+        ],
+        say:"Sorry, please repeat. — Thank you."},
+      { judul:"Mini Pitch (G29)", menit:30, alat:"Tanpa alat",
+        langkah:[
+          "Tiap peserta pilih 1 benda miliknya.",
+          "30–60 detik: sebut benda, warna, jumlah, alasan suka.",
+          "Pendengar wajib 1 pertanyaan: “How many?”",
+          "Tutup: 1 pujian spesifik per peserta."
+        ],
+        say:"This is my bag. It is black. I have two books. I like it because it is small.",
+        tip:"Beri contoh dulu. Jangan minta yang belum pernah didengar."},
+      { judul:"Reflection & Closing", menit:10, alat:"—",
+        langkah:["“Today I can count to ...”","1 ungkapan baru, 1 kesulitan.",
+          "Tutor: 1 keberhasilan spesifik."],
+        say:"What number was difficult? Say it again."}
+    ]
+  }
+];
+
+/* warna tiap sesi */
+const COLORS = ["var(--s1)","var(--s2)","var(--s3)","var(--s4)","var(--s5)"];
+const NAMES  = ["1 · Pembuka","2 · Materi","3 · Flashcard","4 · Game","5 · Tutup"];
+
+let mi = 0, si = 0;
+const pick = document.getElementById("pick");
+const nav  = document.getElementById("nav");
+const card = document.getElementById("card");
+const prevB= document.getElementById("prev");
+const nextB= document.getElementById("next");
+const theme= document.getElementById("theme");
+const timerEl = document.getElementById("timer");
+
+/* dropdown pertemuan */
+MEETINGS.forEach((m,i)=>{
+  const o = document.createElement("option");
+  o.value = i;
+  o.textContent = `${m.level} · ${m.no} — ${m.theme}`;
+  pick.appendChild(o);
+});
+pick.addEventListener("change", e=>{ mi = +e.target.value; si = 0; stop(); render(); });
+
+/* tab sesi */
+function buildNav(){
+  nav.innerHTML = "";
+  MEETINGS[mi].sesi.forEach((s,i)=>{
+    const b = document.createElement("button");
+    b.style.setProperty("--c", COLORS[i]);
+    b.innerHTML = `<b>${i+1}</b>Sesi`;
+    b.onclick = ()=>{ si = i; stop(); render(); };
+    b.className = i===si ? "on" : "";
+    nav.appendChild(b);
+  });
+}
+
+function render(){
+  const m = MEETINGS[mi], s = m.sesi[si];
+  buildNav();
+  theme.textContent = m.target;
+  card.style.setProperty("--c", COLORS[si]);
+
+  const steps = s.langkah.map((t,i)=>
+    `<li><span class="n">${i+1}</span><span>${t.replace(/\n\s+/g," ")}</span></li>`).join("");
+
+  card.innerHTML = `
+    <div class="row">
+      <h1>${s.judul}</h1>
+      <div class="time">${s.menit} mnt</div>
+    </div>
+    <p class="who"><b>${m.no}</b> · ${m.theme} · target: <b>${m.target}</b></p>
+    <div class="chips">
+      <span class="chip">Alat: ${s.alat}</span>
+      ${s.alat==="—" ? "" : `<span class="chip plain">Siapkan: ${m.prep}</span>`}
+    </div>
+    <ol class="steps">${steps}</ol>
+    ${s.say ? `<div class="say"><small>UCAPKAN</small>${s.say}</div>` : ""}
+    ${s.tip ? `<div class="tip">${s.tip}</div>` : ""}
+  `;
+  card.scrollTop = 0;
+  timerEl.textContent = fmt(s.menit*60);
+  timerEl.classList.remove("run");
+
+  prevB.disabled = si===0;
+  prevB.style.opacity = si===0 ? .4 : 1;
+  nextB.textContent = si===4 ? "Selesai ✓" : "Sesi berikutnya ›";
+  nextB.disabled = false;
+}
+
+/* tombol */
+prevB.onclick = ()=>{ if(si>0){ si--; stop(); render(); } };
+nextB.onclick = ()=>{
+  if(si<4){ si++; stop(); render(); }
+  else { si=0; stop(); render(); }
+};
+
+/* timer sederhana */
+let left = 0, tick = null;
+function fmt(t){ const m=Math.floor(t/60), s=t%60; return `${m}:${String(s).padStart(2,"0")}`; }
+function stop(){ clearInterval(tick); tick=null; timerEl.classList.remove("run"); }
+timerEl.onclick = ()=>{
+  if(tick){ stop(); return; }
+  left = MEETINGS[mi].sesi[si].menit*60;
+  timerEl.classList.add("run");
+  tick = setInterval(()=>{
+    left--;
+    timerEl.textContent = fmt(Math.max(left,0));
+    if(left<=0) stop();
+  },1000);
+};
+
+render();
+
+/* bikin bisa ditanam ke layar utama + jalan tanpa internet */
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
