@@ -2,6 +2,19 @@
 
 Halaman ini berisi kartu ajar satu pertemuan: petunjuk, materi, dan game dalam satu layar HP.
 
+Isi: 3 level (Basic, Upper-Basic, Intermediate) × 96 pertemuan = 288 kartu, 1.440 sesi.
+Pilih level dan pertemuan dari daftar di bagian atas.
+
+## Cara pakai harian
+
+1. Ketuk tombol level: **Basic**, **Upper**, atau **Inter**. Daftar pertemuan langsung menyempit ke level itu.
+2. Tombol **Grup** (kanan atas): buat grup kelas, mis. "Senin 16.00". Pilih levelnya.
+3. Setelah grup aktif, tutup halaman. Saat dibuka lagi, kartu langsung menampilkan pertemuan grup itu.
+4. Setelah Sesi 5, tombol bawah berubah jadi **Pertemuan berikutnya ›**. Satu ketukan, grup pindah ke pertemuan berikutnya.
+
+Pilihan dan grup disimpan di HP (localStorage). Tidak perlu internet.
+Hapus grup lewat tombol **×** di panel Grup. Data hilang kalau data situs dihapus di pengaturan Chrome.
+
 ## Langkah pasang ke GitHub Pages (sekali saja, ±3 menit)
 
 1. Buat repo baru di GitHub. Nama bebas, contoh: `kartu-ajar`. Pilih **Public**.
@@ -33,5 +46,5 @@ Hapus pintasan lama, buka alamatnya lagi di Chrome, lalu ulangi langkah 7.
 ## Mengubah isi
 
 Semua materi ada di `index.html`, di bagian `const MEETINGS = [...]` di dalam tag `<script>`.
-Setelah diganti, naikkan versi cache di `sw.js`: `kartu-ajar-v1` menjadi `kartu-ajar-v2`.
+Setelah diganti, naikkan versi cache di `sw.js`: `kartu-ajar-v4` menjadi `kartu-ajar-v5` (dan seterusnya).
 Kalau tidak, HP masih memakai versi lama.

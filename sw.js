@@ -1,5 +1,5 @@
 /* Service worker sederhana: simpan halaman supaya tetap terbuka tanpa internet. */
-const CACHE = "kartu-ajar-v1";
+const CACHE = "kartu-ajar-v4";
 const FILES = [
   "./",
   "./index.html",
